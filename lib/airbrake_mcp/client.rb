@@ -6,6 +6,10 @@ require 'json'
 module AirbrakeMcp
   class Client
     BASE_URL = 'https://api.airbrake.io/api/v4'
+    # Performance monitoring read endpoints are not in the public API docs, but
+    # the dashboard uses them under v5 with the same user key.
+    V5_BASE_URL = 'https://api.airbrake.io/api/v5'
+    PERFORMANCE_KINDS = %w[routes queries queues].freeze
 
     def initialize(user_key:, project_id: nil)
       @user_key = user_key
@@ -31,6 +35,25 @@ module AirbrakeMcp
       get("projects/#{project_id}/groups/#{group_id}/notices", { page: page, limit: limit })
     end
 
+    def deploys(project_id: @project_id, page: 1, limit: 20)
+      get("projects/#{project_id}/deploys", { page: page, limit: limit })
+    end
+
+    # Aggregated performance data per route, DB query or job queue.
+    # kind: 'routes', 'queries' or 'queues'. since/until_time: epoch seconds.
+    def performance(kind, since:, until_time: nil, project_id: @project_id, page: 1, limit: 100)
+      validate_performance_kind!(kind)
+      params = { time__gte: since, time__lt: until_time, page: page, limit: limit }.compact
+      get("projects/#{project_id}/#{kind}", params, base_url: V5_BASE_URL)
+    end
+
+    # Project-wide time series for a kind. period: 'minute', 'hour' or 'day'.
+    def performance_stats(kind, since:, until_time: nil, period: 'hour', project_id: @project_id)
+      validate_performance_kind!(kind)
+      params = { time__gte: since, time__lt: until_time, period: period }.compact
+      get("projects/#{project_id}/#{kind}-stats", params, base_url: V5_BASE_URL)
+    end
+
     # Write operations
     def resolve_group(group_id, project_id: @project_id)
       put("projects/#{project_id}/groups/#{group_id}/resolved")
@@ -50,9 +73,16 @@ module AirbrakeMcp
 
     private
 
-    def get(path, params = {})
-      response = connection.get(path, params.merge(key: @user_key))
+    def get(path, params = {}, base_url: nil)
+      url = base_url ? "#{base_url}/#{path}" : path
+      response = connection.get(url, params.merge(key: @user_key))
       handle_response(response)
+    end
+
+    def validate_performance_kind!(kind)
+      return if PERFORMANCE_KINDS.include?(kind)
+
+      raise ArgumentError, "kind must be one of: #{PERFORMANCE_KINDS.join(', ')}"
     end
 
     def put(path)

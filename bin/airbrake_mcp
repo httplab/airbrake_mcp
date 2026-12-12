@@ -34,7 +34,12 @@ server = MCP::Server.new(
     AirbrakeMcp::Tools::ListNotices,
     AirbrakeMcp::Tools::ResolveError,
     AirbrakeMcp::Tools::ResolveAll,
-    AirbrakeMcp::Tools::MuteError
+    AirbrakeMcp::Tools::MuteError,
+    AirbrakeMcp::Tools::ListRoutes,
+    AirbrakeMcp::Tools::ListSlowQueries,
+    AirbrakeMcp::Tools::ListQueues,
+    AirbrakeMcp::Tools::PerformanceTimeline,
+    AirbrakeMcp::Tools::ListDeploys
   ],
   server_context: { client: client }
 )

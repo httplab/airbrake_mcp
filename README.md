@@ -2,7 +2,7 @@
 
 [![Gem Version](https://badge.fury.io/rb/airbrake_mcp.svg)](https://badge.fury.io/rb/airbrake_mcp)
 
-MCP (Model Context Protocol) server for Airbrake error tracking integration with Claude Code.
+MCP (Model Context Protocol) server for Airbrake error tracking and performance monitoring integration with Claude Code.
 
 ## Features
 
@@ -12,6 +12,8 @@ MCP (Model Context Protocol) server for Airbrake error tracking integration with
 - List individual error occurrences (notices)
 - Resolve/unresolve errors
 - Mute/unmute error notifications
+- Performance monitoring: route response times, slow database queries, job queues and time series
+- List deploys
 
 ## Requirements
 
@@ -143,6 +145,58 @@ Parameters:
 - `group_id` (required) - Error group ID
 - `project_id` (optional) - Project ID
 - `mute` (optional) - true to mute, false to unmute, default: true
+
+### Performance monitoring tools
+
+These read Airbrake Performance Monitoring (APM) data, so the project needs APM enabled (`performance_stats = true` in airbrake-ruby, the default in recent versions). All timings are in milliseconds.
+
+The read endpoints they use (`/api/v5/projects/:id/routes`, `/queries`, `/queues` and their `-stats` variants) are the ones the Airbrake dashboard uses. They are not in Airbrake's public API documentation, so they could change without notice.
+
+### list_routes
+List HTTP routes with request count, mean/p50/p95/p99 response time, 4xx/5xx breakdown and error rate.
+
+Parameters:
+- `project_id` (optional) - Project ID, uses default if not specified
+- `hours` (optional) - Look-back window in hours, default: 24, max: 720
+- `order` (optional) - Sort by `total_time` (count x mean, default), `count`, `mean`, `p95` or `p99`
+- `limit` (optional) - Max routes to show, default: 20
+- `environment` (optional) - Only this environment, e.g. `production`
+- `route` (optional) - Only routes whose path contains this text
+
+### list_slow_queries
+List database queries with call count and timings, the code location that runs them and the routes they serve.
+
+Parameters:
+- `project_id` (optional) - Project ID, uses default if not specified
+- `hours` (optional) - Look-back window in hours, default: 24, max: 720
+- `order` (optional) - Sort by `total_time` (default), `count`, `mean`, `p95` or `p99`
+- `limit` (optional) - Max queries to show, default: 20
+- `environment` (optional) - Only this environment
+- `table` (optional) - Only queries that touch this table
+
+### list_queues
+List background job queues with job count, timings and errors.
+
+Parameters:
+- `project_id` (optional) - Project ID, uses default if not specified
+- `hours` (optional) - Look-back window in hours, default: 24, max: 720
+
+### performance_timeline
+Project-wide time series of count and timings, to find slow periods and traffic spikes. Routes are split by status class (success, redirection, clientError, serverError).
+
+Parameters:
+- `project_id` (optional) - Project ID, uses default if not specified
+- `kind` (optional) - `routes` (default), `queries` or `queues`
+- `hours` (optional) - Look-back window in hours, default: 24, max: 720
+- `period` (optional) - Bucket size: `minute`, `hour` (default) or `day`
+
+### list_deploys
+List deploys recorded in Airbrake, to line releases up with errors and performance changes.
+
+Parameters:
+- `project_id` (optional) - Project ID, uses default if not specified
+- `page` (optional) - Page number, default: 1
+- `limit` (optional) - Results per page, default: 20
 
 ## Development
 
