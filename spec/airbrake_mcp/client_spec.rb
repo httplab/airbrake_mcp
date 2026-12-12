@@ -119,6 +119,54 @@ RSpec.describe AirbrakeMcp::Client do
     end
   end
 
+  describe '#deploys' do
+    it 'fetches deploys from v4' do
+      stub_request(:get, 'https://api.airbrake.io/api/v4/projects/123/deploys')
+        .with(query: hash_including(key: 'test_key', page: '1', limit: '20'))
+        .to_return(status: 200, body: fixture('deploys').to_json)
+
+      expect(client.deploys['deploys'].first['version']).to eq('v2.0')
+    end
+  end
+
+  describe '#performance' do
+    it 'fetches route performance from v5' do
+      stub_request(:get, 'https://api.airbrake.io/api/v5/projects/123/routes')
+        .with(query: hash_including(key: 'test_key', time__gte: '1000', page: '1', limit: '100'))
+        .to_return(status: 200, body: fixture('routes').to_json)
+
+      result = client.performance('routes', since: 1000)
+
+      expect(result['routes'].length).to eq(2)
+    end
+
+    it 'sends time__lt only when given' do
+      stub = stub_request(:get, 'https://api.airbrake.io/api/v5/projects/123/queries')
+             .with(query: { key: 'test_key', time__gte: '1000', time__lt: '2000', page: '1', limit: '100' })
+             .to_return(status: 200, body: fixture('queries').to_json)
+
+      client.performance('queries', since: 1000, until_time: 2000)
+
+      expect(stub).to have_been_requested
+    end
+
+    it 'rejects unknown kinds' do
+      expect { client.performance('users', since: 1000) }.to raise_error(ArgumentError, /kind must be one of/)
+    end
+  end
+
+  describe '#performance_stats' do
+    it 'fetches a time series from v5' do
+      stub_request(:get, 'https://api.airbrake.io/api/v5/projects/123/routes-stats')
+        .with(query: hash_including(key: 'test_key', time__gte: '1000', period: 'hour'))
+        .to_return(status: 200, body: fixture('routes_stats').to_json)
+
+      result = client.performance_stats('routes', since: 1000)
+
+      expect(result['time'].length).to eq(3)
+    end
+  end
+
   describe 'error handling' do
     it 'raises AuthenticationError on 401' do
       stub_request(:get, 'https://api.airbrake.io/api/v4/projects')

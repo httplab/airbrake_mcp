@@ -1,0 +1,14 @@
+{
+  "count": 1,
+  "page": 1,
+  "deploys": [
+    {
+      "environment": "production",
+      "username": "john",
+      "repository": "https://github.com/example/app",
+      "revision": "38748467ea579e7ae64f7815452307c9d05e05c5",
+      "version": "v2.0",
+      "createdAt": "2026-01-01T09:30:00Z"
+    }
+  ]
+}

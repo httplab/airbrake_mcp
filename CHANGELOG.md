@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- Performance monitoring tools: `list_routes`, `list_slow_queries`, `list_queues` and `performance_timeline`, reading APM data from the (undocumented) v5 endpoints the Airbrake dashboard uses
+- `list_deploys` tool
+- `Client#performance`, `Client#performance_stats` and `Client#deploys`
+
 ## [1.1.2] - 2026-03-25
 
 ### Fixed

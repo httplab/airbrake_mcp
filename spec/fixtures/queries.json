@@ -1,0 +1,19 @@
+{
+  "count": 1,
+  "projectId": 123,
+  "queries": [
+    {
+      "queryId": "6001",
+      "environment": "production",
+      "query": "SELECT \"users\".* FROM \"users\" WHERE \"users\".\"id\" = $? LIMIT $?",
+      "tables": ["users"],
+      "function": "show",
+      "file": "app/controllers/users_controller.rb",
+      "line": 12,
+      "stat": { "count": 40, "mean": 4.0, "stddev": 1.0, "p50": 3.5, "p90": 6.0, "p95": 7.0, "p99": 9.0 },
+      "minTime": "2026-01-01T10:00:00Z",
+      "maxTime": "2026-01-01T12:00:00Z",
+      "routes": [{ "id": "5001", "method": "GET", "route": "/users/:id(.:format)" }]
+    }
+  ]
+}
